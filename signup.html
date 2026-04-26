@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign Up — ProofLy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS & RESET
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#8B5CF6;
+  --pl:#A78BFA;
+  --pd:#6D28D9;
+  --pxd:#4C1D95;
+  --bg:#08080E;
+  --bg2:#101018;
+  --surface:#181824;
+  --surface2:#1E1E2E;
+  --border:rgba(139,92,246,.18);
+  --border-hover:rgba(139,92,246,.45);
+  --text:#EEEEFF;
+  --muted:#8888AA;
+  --error:#F87171;
+  --success:#34D399;
+  --glow:rgba(139,92,246,.3);
+  --fd:'Syne',sans-serif;
+  --fb:'DM Sans',sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+html{font-size:16px;height:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--fb);
+  min-height:100%;
+  overflow-x:hidden;
+}
+::selection{background:var(--p);color:#fff}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--pd);border-radius:99px}
+
+/* ═══════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════ */
+.page-wrap{
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:32px 16px 48px;
+  position:relative;
+}
+
+/* ── ambient BG orbs ── */
+.orb{
+  position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;
+}
+.orb-1{
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(109,40,217,.18) 0%,transparent 70%);
+  top:-120px;left:-160px;
+  animation:orb-drift 10s ease-in-out infinite;
+}
+.orb-2{
+  width:380px;height:380px;
+  background:radial-gradient(circle,rgba(139,92,246,.12) 0%,transparent 70%);
+  bottom:-80px;right:-100px;
+  animation:orb-drift 10s ease-in-out infinite reverse;
+  animation-delay:-5s;
+}
+@keyframes orb-drift{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+
+/* grid texture */
+.grid-tex{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(139,92,246,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(139,92,246,.04) 1px,transparent 1px);
+  background-size:44px 44px;
+}
+
+/* ═══════════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════════ */
+.topbar{
+  width:100%;max-width:520px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:32px;
+  position:relative;z-index:10;
+}
+.logo{
+  font-family:var(--fd);font-weight:800;font-size:1.35rem;
+  display:flex;align-items:center;gap:7px;letter-spacing:-.02em;
+  text-decoration:none;color:var(--text);
+}
+.logo-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--p);box-shadow:0 0 10px var(--p);
+  animation:pdot 2.4s ease-in-out infinite;
+}
+@keyframes pdot{0%,100%{box-shadow:0 0 6px var(--p)}50%{box-shadow:0 0 20px var(--p),0 0 36px var(--glow)}}
+.logo .acc{color:var(--pl)}
+.login-link{
+  font-size:.85rem;color:var(--muted);
+  display:flex;align-items:center;gap:4px;
+  transition:color .2s;
+}
+.login-link:hover{color:var(--pl)}
+.login-link a{color:var(--pl);font-weight:600;text-decoration:none}
+.login-link a:hover{text-decoration:underline}
+
+/* ═══════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════ */
+.progress-wrap{
+  width:100%;max-width:520px;
+  margin-bottom:28px;
+  position:relative;z-index:10;
+  display:none; /* shown when step>1 */
+}
+.progress-wrap.visible{display:block}
+.progress-meta{
+  display:flex;justify-content:space-between;
+  font-size:.78rem;color:var(--muted);margin-bottom:8px;font-weight:500;
+}
+.progress-meta .step-label{color:var(--pl);font-weight:600}
+.progress-track{
+  height:3px;background:rgba(255,255,255,.08);
+  border-radius:99px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--pd),var(--pl));
+  box-shadow:0 0 8px var(--glow);
+  transition:width .5s var(--ease);
+}
+
+/* ═══════════════════════════════════════════
+   CARD (screen container)
+═══════════════════════════════════════════ */
+.card{
+  width:100%;max-width:520px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:36px 32px;
+  position:relative;z-index:10;
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+}
+@media(max-width:540px){.card{padding:28px 20px;border-radius:18px}}
+
+/* ── card glow top ── */
+.card::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:60%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(139,92,246,.5),transparent);
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN TRANSITIONS
+═══════════════════════════════════════════ */
+.screen{display:none;animation:screen-in .4s var(--ease) both}
+.screen.active{display:block}
+.screen.slide-back{animation:screen-back .4s var(--ease) both}
+@keyframes screen-in{
+  from{opacity:0;transform:translateX(28px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@keyframes screen-back{
+  from{opacity:0;transform:translateX(-28px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN HEADERS
+═══════════════════════════════════════════ */
+.screen-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(139,92,246,.1);border:1px solid var(--border);
+  color:var(--pl);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 12px;border-radius:99px;margin-bottom:16px;
+}
+.screen-tag::before{content:'✦';font-size:.55rem}
+.screen-h{
+  font-family:var(--fd);font-size:1.6rem;font-weight:800;
+  letter-spacing:-.03em;color:#fff;line-height:1.2;
+  margin-bottom:8px;
+}
+.screen-sub{
+  font-size:.9rem;color:var(--muted);line-height:1.65;margin-bottom:28px;
+}
+
+/* ═══════════════════════════════════════════
+   ROLE CARDS (Screen 1)
+═══════════════════════════════════════════ */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.role-card{
+  border:1.5px solid var(--border);
+  border-radius:16px;
+  padding:24px 18px;
+  cursor:pointer;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  background:var(--surface2);
+  transition:all .25s var(--ease);
+  position:relative;overflow:hidden;
+  user-select:none;
+}
+.role-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(139,92,246,.08) 0%,transparent 60%);
+  opacity:0;transition:opacity .25s;
+}
+.role-card:hover{
+  border-color:var(--border-hover);
+  transform:translateY(-3px);
+  box-shadow:0 12px 40px rgba(139,92,246,.15);
+}
+.role-card:hover::after{opacity:1}
+.role-card.selected{
+  border-color:var(--p);
+  background:rgba(139,92,246,.1);
+  box-shadow:0 0 0 3px rgba(139,92,246,.2),0 12px 40px rgba(139,92,246,.2);
+}
+.role-card.selected::after{opacity:1}
+.role-card.selected .role-check{opacity:1;transform:scale(1)}
+.role-emoji{
+  font-size:2.4rem;
+  width:64px;height:64px;border-radius:16px;
+  background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.2);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .3s var(--ease-spring),background .25s,border-color .25s;
+}
+.role-card:hover .role-emoji{transform:scale(1.08) rotate(-4deg);background:rgba(139,92,246,.2);border-color:rgba(139,92,246,.4)}
+.role-card.selected .role-emoji{background:rgba(139,92,246,.22);border-color:rgba(139,92,246,.5)}
+.role-title{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--text)}
+.role-desc{font-size:.78rem;color:var(--muted);line-height:1.5}
+.role-check{
+  position:absolute;top:10px;right:10px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--p);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;color:#fff;
+  opacity:0;transform:scale(.4);
+  transition:all .3s var(--ease-spring);
+}
+
+/* ═══════════════════════════════════════════
+   SKILL PILLS (Screen 2 Designer)
+═══════════════════════════════════════════ */
+.skills-info{
+  font-size:.8rem;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.skills-count{
+  font-size:.78rem;font-weight:700;color:var(--pl);
+  background:rgba(139,92,246,.12);border:1px solid var(--border);
+  padding:3px 10px;border-radius:99px;
+  transition:all .3s;
+}
+.skills-grid{
+  display:flex;flex-wrap:wrap;gap:10px;
+  margin-bottom:28px;
+}
+.skill-pill{
+  display:flex;align-items:center;gap:7px;
+  padding:10px 16px;border-radius:99px;
+  border:1.5px solid var(--border);
+  background:var(--surface2);
+  cursor:pointer;
+  font-size:.88rem;font-weight:500;color:var(--muted);
+  transition:all .22s var(--ease);
+  user-select:none;
+}
+.skill-pill:hover{border-color:var(--border-hover);color:var(--text);background:rgba(139,92,246,.06)}
+.skill-pill.selected{
+  border-color:var(--p);color:var(--pl);
+  background:rgba(139,92,246,.12);
+  box-shadow:0 0 0 2px rgba(139,92,246,.15);
+  font-weight:600;
+}
+.skill-pill .pill-icon{font-size:1rem;transition:transform .3s var(--ease-spring)}
+.skill-pill:hover .pill-icon{transform:scale(1.15) rotate(-5deg)}
+.skill-pill.selected .pill-icon{transform:scale(1.1)}
+.skill-pill .pill-check{
+  width:16px;height:16px;border-radius:50%;
+  background:var(--p);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;color:#fff;
+  opacity:0;transform:scale(0);
+  transition:all .25s var(--ease-spring);
+  flex-shrink:0;
+}
+.skill-pill.selected .pill-check{opacity:1;transform:scale(1)}
+
+/* ═══════════════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════════════ */
+.form-grid{display:flex;flex-direction:column;gap:16px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:460px){.form-row{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{
+  font-size:.8rem;font-weight:600;color:var(--text);
+  display:flex;align-items:center;gap:6px;
+  letter-spacing:.02em;
+}
+.field label .opt{
+  font-size:.7rem;font-weight:400;color:var(--muted);
+  background:rgba(255,255,255,.06);border-radius:4px;padding:1px 6px;
+}
+.field label .req{color:var(--p);font-size:.75rem}
+.input-wrap{position:relative}
+.input-wrap .iicon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:1rem;color:var(--muted);pointer-events:none;
+  transition:color .2s;
+}
+.input-wrap.has-icon input,
+.input-wrap.has-icon select,
+.input-wrap.has-icon textarea{padding-left:42px}
+input,select,textarea{
+  width:100%;
+  background:var(--bg2);
+  border:1.5px solid var(--border);
+  border-radius:11px;
+  padding:12px 14px;
+  color:var(--text);
+  font-family:var(--fb);font-size:.92rem;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+  appearance:none;-webkit-appearance:none;
+}
+input::placeholder,textarea::placeholder{color:var(--muted);font-size:.88rem}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--p);
+  box-shadow:0 0 0 3px rgba(139,92,246,.14);
+  background:var(--surface);
+}
+input:focus~.iicon,select:focus~.iicon{color:var(--p)}
+input.err,select.err,textarea.err{border-color:var(--error);box-shadow:0 0 0 3px rgba(248,113,113,.12)}
+textarea{resize:vertical;min-height:88px;line-height:1.6}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238888AA' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+  padding-right:36px;cursor:pointer;
+}
+select option{background:var(--surface2)}
+.err-msg{
+  font-size:.75rem;color:var(--error);
+  display:flex;align-items:center;gap:4px;
+  opacity:0;transform:translateY(-4px);
+  transition:all .2s;
+  pointer-events:none;
+}
+.err-msg.show{opacity:1;transform:none}
+.err-msg::before{content:'⚠'}
+
+/* password toggle */
+.pwd-wrap{position:relative}
+.pwd-wrap input{padding-right:46px}
+.pwd-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--muted);
+  font-size:.85rem;padding:4px;transition:color .2s;
+  display:flex;align-items:center;
+}
+.pwd-toggle:hover{color:var(--pl)}
+
+/* ═══════════════════════════════════════════
+   PHOTO UPLOAD
+═══════════════════════════════════════════ */
+.photo-zone{
+  border:1.5px dashed rgba(139,92,246,.3);
+  border-radius:14px;
+  padding:24px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .25s var(--ease);
+  background:rgba(139,92,246,.03);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  position:relative;
+}
+.photo-zone:hover{border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.07)}
+.photo-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.photo-preview{
+  width:64px;height:64px;border-radius:50%;
+  border:2px solid var(--border);
+  object-fit:cover;
+  display:none;
+}
+.photo-preview.show{display:block}
+.photo-icon{font-size:2rem;color:var(--muted)}
+.photo-label{font-size:.85rem;color:var(--muted);line-height:1.5}
+.photo-label strong{color:var(--pl);font-weight:600}
+.photo-skip{
+  font-size:.78rem;color:var(--muted);text-decoration:underline;
+  cursor:pointer;margin-top:2px;background:none;border:none;color:var(--muted);
+  transition:color .2s;
+}
+.photo-skip:hover{color:var(--pl)}
+
+/* ═══════════════════════════════════════════
+   PLATFORM TOGGLE (Client)
+═══════════════════════════════════════════ */
+.platform-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.plat-btn{
+  flex:1;min-width:100px;
+  padding:11px 16px;border-radius:10px;
+  border:1.5px solid var(--border);
+  background:var(--surface2);
+  color:var(--muted);font-family:var(--fb);font-size:.88rem;font-weight:600;
+  cursor:pointer;transition:all .22s var(--ease);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.plat-btn:hover{border-color:var(--border-hover);color:var(--text)}
+.plat-btn.sel{
+  border-color:var(--p);color:var(--pl);
+  background:rgba(139,92,246,.12);
+  box-shadow:0 0 0 2px rgba(139,92,246,.15);
+}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn{
+  width:100%;padding:14px 24px;border-radius:99px;
+  font-family:var(--fd);font-weight:700;font-size:.98rem;
+  cursor:pointer;border:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .25s var(--ease);
+  position:relative;overflow:hidden;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);
+  opacity:0;transition:opacity .25s;
+}
+.btn:hover::after{opacity:1}
+.btn-primary{
+  background:var(--p);color:#fff;
+  box-shadow:0 0 28px var(--glow);
+}
+.btn-primary:hover{background:var(--pl);transform:translateY(-2px);box-shadow:0 0 44px var(--glow)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.btn-back{
+  background:rgba(255,255,255,.05);
+  border:1.5px solid var(--border);
+  color:var(--muted);width:auto;padding:11px 20px;font-size:.88rem;
+  gap:6px;
+}
+.btn-back:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:var(--text)}
+
+.btn-row{display:flex;align-items:center;gap:12px;margin-top:8px}
+.btn-row .btn-primary{flex:1}
+
+/* ═══════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════ */
+.divider{
+  display:flex;align-items:center;gap:12px;
+  margin:20px 0;
+  font-size:.78rem;color:var(--muted);
+}
+.divider::before,.divider::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+}
+
+/* ═══════════════════════════════════════════
+   SUCCESS SCREEN
+═══════════════════════════════════════════ */
+.success-wrap{
+  text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+.success-ring{
+  width:90px;height:90px;border-radius:50%;
+  background:linear-gradient(135deg,var(--pxd),var(--pd));
+  border:2px solid var(--p);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.4rem;
+  box-shadow:0 0 40px rgba(139,92,246,.4);
+  animation:success-pop .5s var(--ease-spring) both;
+  animation-delay:.1s;
+}
+@keyframes success-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.success-wrap h2{
+  font-family:var(--fd);font-size:1.7rem;font-weight:800;
+  letter-spacing:-.03em;color:#fff;
+}
+.success-wrap p{font-size:.92rem;color:var(--muted);line-height:1.7;max-width:340px}
+.confetti-pill{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0;
+}
+.cpill{
+  background:rgba(139,92,246,.12);border:1px solid var(--border);
+  color:var(--pl);font-size:.78rem;font-weight:600;
+  padding:5px 13px;border-radius:99px;
+}
+
+/* ═══════════════════════════════════════════
+   TERMS & PRIVACY NOTE
+═══════════════════════════════════════════ */
+.terms-note{
+  font-size:.75rem;color:var(--muted);text-align:center;
+  margin-top:14px;line-height:1.6;
+}
+.terms-note a{color:var(--pl);text-decoration:none}
+.terms-note a:hover{text-decoration:underline}
+
+/* ═══════════════════════════════════════════
+   STEP DOTS (mobile-friendly micro indicator)
+═══════════════════════════════════════════ */
+.step-dots{
+  display:flex;gap:6px;align-items:center;
+}
+.sdot{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(255,255,255,.15);transition:all .3s var(--ease);
+}
+.sdot.active{width:20px;border-radius:4px;background:var(--p);box-shadow:0 0 8px var(--glow)}
+.sdot.done{background:var(--pd)}
+</style>
+</head>
+<body>
+
+<!-- BG FX -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="grid-tex"></div>
+
+<div class="page-wrap">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <a href="index.html" class="logo">
+      <span class="logo-dot"></span>Proof<span class="acc">Ly</span>
+    </a>
+    <div class="login-link">Already joined? <a href="#">Login →</a></div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-meta">
+      <span class="step-label" id="stepLabel">Step 2 of 3</span>
+      <div class="step-dots" id="stepDots"></div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:33%"></div>
+    </div>
+  </div>
+
+  <!-- CARD -->
+  <div class="card">
+
+    <!-- ══════════════════════════════
+         SCREEN 1 — ROLE SELECTION
+    ══════════════════════════════ -->
+    <div class="screen active" id="s1">
+      <div class="screen-tag">Get Started</div>
+      <h1 class="screen-h">Aap kaun hain? 👋</h1>
+      <p class="screen-sub">Choose your role to begin your ProofLy journey. You can always switch later.</p>
+
+      <div class="role-grid">
+        <div class="role-card" id="roleDesigner" onclick="selectRole('designer')">
+          <div class="role-check">✓</div>
+          <div class="role-emoji">🎨</div>
+          <div class="role-title">I'm a Designer</div>
+          <div class="role-desc">Show your skills, build portfolio, land projects</div>
+        </div>
+        <div class="role-card" id="roleClient" onclick="selectRole('client')">
+          <div class="role-check">✓</div>
+          <div class="role-emoji">💼</div>
+          <div class="role-title">I'm a Client</div>
+          <div class="role-desc">Find skilled freelancers for your brand needs</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="s1Next" onclick="goNext()" disabled>
+        Continue <span>→</span>
+      </button>
+
+      <div class="divider">OR</div>
+
+      <p class="terms-note">
+        By continuing you agree to ProofLy's
+        <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+      </p>
+    </div>
+
+    <!-- ══════════════════════════════
+         SCREEN 2D — DESIGNER SKILLS
+    ══════════════════════════════ -->
+    <div class="screen" id="s2d">
+      <div class="screen-tag">Step 2 of 3 · Designer</div>
+      <h1 class="screen-h">Aapki skills kya hain? 💡</h1>
+      <p class="screen-sub">Select the skills you're best at. You can always add more later from your profile.</p>
+
+      <div class="skills-info">
+        <span style="font-size:.8rem;color:var(--muted)">Min 1 select karo</span>
+        <span class="skills-count" id="skillCount">0 selected</span>
+      </div>
+
+      <div class="skills-grid" id="skillsGrid">
+        <!-- pills injected by JS -->
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">← Back</button>
+        <button class="btn btn-primary" id="s2dNext" onclick="goNext()" disabled>
+          Next →
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         SCREEN 2C — CLIENT INFO
+    ══════════════════════════════ -->
+    <div class="screen" id="s2c">
+      <div class="screen-tag">Step 2 of 2 · Client</div>
+      <h1 class="screen-h">Your Details 📋</h1>
+      <p class="screen-sub">Basic info fill karo taki hum aapko best freelancers connect kar saken.</p>
+
+      <div class="form-grid" id="clientForm">
+        <div class="form-row">
+          <div class="field">
+            <label>Full Name <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">👤</span>
+              <input type="text" id="c_name" placeholder="Rahul Sharma" autocomplete="name"/>
+            </div>
+            <div class="err-msg" id="c_name_err">Name required hai</div>
+          </div>
+          <div class="field">
+            <label>Mobile <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">📱</span>
+              <input type="tel" id="c_phone" placeholder="+91 98765 43210" maxlength="14"/>
+            </div>
+            <div class="err-msg" id="c_phone_err">Valid number daalo</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Email <span class="req">*</span></label>
+          <div class="input-wrap has-icon">
+            <span class="iicon">✉️</span>
+            <input type="email" id="c_email" placeholder="rahul@gmail.com" autocomplete="email"/>
+          </div>
+          <div class="err-msg" id="c_email_err">Valid email daalo</div>
+        </div>
+        <div class="field">
+          <label>Password <span class="req">*</span></label>
+          <div class="pwd-wrap">
+            <input type="password" id="c_pwd" placeholder="Min 8 characters"/>
+            <button class="pwd-toggle" type="button" onclick="togglePwd('c_pwd',this)">👁</button>
+          </div>
+          <div class="err-msg" id="c_pwd_err">Min 8 characters chahiye</div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>City <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">🏙️</span>
+              <input type="text" id="c_city" placeholder="Mumbai"/>
+            </div>
+            <div class="err-msg" id="c_city_err">City daalo</div>
+          </div>
+          <div class="field">
+            <label>State <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">📍</span>
+              <input type="text" id="c_state" placeholder="Maharashtra"/>
+            </div>
+            <div class="err-msg" id="c_state_err">State daalo</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Platform <span class="req">*</span></label>
+          <div class="platform-tabs" id="platTabs">
+            <button class="plat-btn" data-val="youtube" onclick="selectPlatform(this)">▶ YouTube</button>
+            <button class="plat-btn" data-val="instagram" onclick="selectPlatform(this)">📸 Instagram</button>
+            <button class="plat-btn" data-val="both" onclick="selectPlatform(this)">✦ Both</button>
+          </div>
+          <div class="err-msg" id="c_plat_err">Platform select karo</div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Channel / Page Name <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">📺</span>
+              <input type="text" id="c_channel" placeholder="@YourChannel"/>
+            </div>
+            <div class="err-msg" id="c_channel_err">Channel name daalo</div>
+          </div>
+          <div class="field">
+            <label>Subscribers / Followers <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">👥</span>
+              <input type="text" id="c_subs" placeholder="e.g. 50K"/>
+            </div>
+            <div class="err-msg" id="c_subs_err">Count daalo</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Profile Photo <span class="opt">Optional</span></label>
+          <div class="photo-zone" id="cPhotoZone">
+            <input type="file" accept="image/*" onchange="previewPhoto(this,'cPhotoPreview','cPhotoZone')"/>
+            <img class="photo-preview" id="cPhotoPreview" src="" alt="Preview"/>
+            <div class="photo-icon" id="cPhotoIcon">📷</div>
+            <div class="photo-label"><strong>Upload photo</strong> ya skip karo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-back" onclick="goBack()">← Back</button>
+        <button class="btn btn-primary" onclick="submitClient()">
+          Create Account 🎉
+        </button>
+      </div>
+      <p class="terms-note">Already have an account? <a href="#">Login here</a></p>
+    </div>
+
+    <!-- ══════════════════════════════
+         SCREEN 3D — DESIGNER INFO
+    ══════════════════════════════ -->
+    <div class="screen" id="s3d">
+      <div class="screen-tag">Step 3 of 3 · Designer</div>
+      <h1 class="screen-h">About You ✨</h1>
+      <p class="screen-sub">Apni basic info bharo. Yeh clients ke saamne dikhega.</p>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="field">
+            <label>Full Name <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">👤</span>
+              <input type="text" id="d_name" placeholder="Priya Gupta" autocomplete="name"/>
+            </div>
+            <div class="err-msg" id="d_name_err">Name required hai</div>
+          </div>
+          <div class="field">
+            <label>Mobile <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">📱</span>
+              <input type="tel" id="d_phone" placeholder="+91 98765 43210" maxlength="14"/>
+            </div>
+            <div class="err-msg" id="d_phone_err">Valid number daalo</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Email <span class="req">*</span></label>
+          <div class="input-wrap has-icon">
+            <span class="iicon">✉️</span>
+            <input type="email" id="d_email" placeholder="priya@gmail.com" autocomplete="email"/>
+          </div>
+          <div class="err-msg" id="d_email_err">Valid email daalo</div>
+        </div>
+        <div class="field">
+          <label>Password <span class="req">*</span></label>
+          <div class="pwd-wrap">
+            <input type="password" id="d_pwd" placeholder="Min 8 characters"/>
+            <button class="pwd-toggle" type="button" onclick="togglePwd('d_pwd',this)">👁</button>
+          </div>
+          <div class="err-msg" id="d_pwd_err">Min 8 characters chahiye</div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>City <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">🏙️</span>
+              <input type="text" id="d_city" placeholder="Delhi"/>
+            </div>
+            <div class="err-msg" id="d_city_err">City daalo</div>
+          </div>
+          <div class="field">
+            <label>State <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">📍</span>
+              <input type="text" id="d_state" placeholder="Delhi NCR"/>
+            </div>
+            <div class="err-msg" id="d_state_err">State daalo</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Date of Birth <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">🎂</span>
+              <input type="date" id="d_dob"/>
+            </div>
+            <div class="err-msg" id="d_dob_err">DOB required hai</div>
+          </div>
+          <div class="field">
+            <label>Gender <span class="req">*</span></label>
+            <div class="input-wrap has-icon">
+              <span class="iicon">🧬</span>
+              <select id="d_gender">
+                <option value="">Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="nonbinary">Non-binary</option>
+                <option value="prefer_not">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="err-msg" id="d_gender_err">Gender select karo</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Short Bio <span class="req">*</span></label>
+          <textarea id="d_bio" placeholder="Apne baare mein likho... kya karte ho, kya passions hain, kya unique hai tumhare kaam mein (min 30 chars)" maxlength="300"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="err-msg" id="d_bio_err" style="position:static">Bio daalo (min 30 chars)</div>
+            <span style="font-size:.72rem;color:var(--muted)" id="bioCount">0/300</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Profile Photo <span class="opt">Optional</span></label>
+          <div class="photo-zone" id="dPhotoZone">
+            <input type="file" accept="image/*" onchange="previewPhoto(this,'dPhotoPreview','dPhotoZone')"/>
+            <img class="photo-preview" id="dPhotoPreview" src="" alt="Preview"/>
+            <div class="photo-icon" id="dPhotoIcon">📷</div>
+            <div class="photo-label"><strong>Upload profile photo</strong> ya skip karo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-back" onclick="goBack()">← Back</button>
+        <button class="btn btn-primary" onclick="submitDesigner()">
+          Create Account 🎉
+        </button>
+      </div>
+      <p class="terms-note">Already have an account? <a href="#">Login here</a></p>
+    </div>
+
+    <!-- ══════════════════════════════
+         SUCCESS SCREEN
+    ══════════════════════════════ -->
+    <div class="screen" id="sSuccess">
+      <div class="success-wrap">
+        <div class="success-ring">🎉</div>
+        <h2>Welcome to ProofLy!</h2>
+        <div class="confetti-pill" id="successPills"></div>
+        <p id="successMsg">Account ban gaya! Ab apna pehla kaam dhundho ya clients se connect karo.</p>
+        <button class="btn btn-primary" style="margin-top:8px" onclick="window.location.href='index.html'">
+          Go to Dashboard →
+        </button>
+        <p class="terms-note">Koi issue? <a href="#">Contact Support</a></p>
+      </div>
+    </div>
+
+  </div><!-- .card -->
+</div><!-- .page-wrap -->
+
+<script>
+/* ════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════ */
+let role = null; // 'designer' | 'client'
+let selectedSkills = new Set();
+let selectedPlatform = null;
+let currentScreen = 's1';
+let backStack = [];
+
+const SKILLS = [
+  {id:'thumb', icon:'🖼️', label:'Thumbnail Designer'},
+  {id:'video', icon:'🎬', label:'Video Editor'},
+  {id:'content', icon:'✍️', label:'Content Writer'},
+  {id:'script', icon:'📝', label:'Script Writer'},
+  {id:'seo', icon:'🔍', label:'YouTube SEO'},
+  {id:'voice', icon:'🎙️', label:'Voice Over Artist'},
+  {id:'social', icon:'📱', label:'Social Media Manager'},
+  {id:'short', icon:'⚡', label:'Short Form Video Editor'},
+];
+
+/* ════════════════════════════════════════════
+   INIT SKILLS PILLS
+════════════════════════════════════════════ */
+function initSkills(){
+  const grid = document.getElementById('skillsGrid');
+  grid.innerHTML = '';
+  SKILLS.forEach(s => {
+    const pill = document.createElement('div');
+    pill.className = 'skill-pill';
+    pill.dataset.id = s.id;
+    pill.innerHTML = `<span class="pill-icon">${s.icon}</span>${s.label}<span class="pill-check">✓</span>`;
+    pill.onclick = () => toggleSkill(pill, s.id);
+    grid.appendChild(pill);
+  });
+}
+
+function toggleSkill(el, id){
+  if(selectedSkills.has(id)){
+    selectedSkills.delete(id);
+    el.classList.remove('selected');
+  } else {
+    selectedSkills.add(id);
+    el.classList.add('selected');
+  }
+  const cnt = selectedSkills.size;
+  document.getElementById('skillCount').textContent = cnt + ' selected';
+  document.getElementById('s2dNext').disabled = cnt === 0;
+}
+
+/* ════════════════════════════════════════════
+   ROLE SELECTION
+════════════════════════════════════════════ */
+function selectRole(r){
+  role = r;
+  document.getElementById('roleDesigner').classList.toggle('selected', r==='designer');
+  document.getElementById('roleClient').classList.toggle('selected', r==='client');
+  document.getElementById('s1Next').disabled = false;
+}
+
+/* ════════════════════════════════════════════
+   PLATFORM TOGGLE (Client)
+════════════════════════════════════════════ */
+function selectPlatform(btn){
+  selectedPlatform = btn.dataset.val;
+  document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  clearErr('c_plat');
+}
+
+/* ════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════ */
+function showScreen(id, back=false){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active','slide-back'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  if(back) el.classList.add('slide-back');
+  currentScreen = id;
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goNext(){
+  if(currentScreen==='s1'){
+    if(!role) return;
+    backStack.push('s1');
+    if(role==='designer'){
+      initSkills();
+      showScreen('s2d');
+    } else {
+      showScreen('s2c');
+    }
+  } else if(currentScreen==='s2d'){
+    if(selectedSkills.size===0) return;
+    backStack.push('s2d');
+    showScreen('s3d');
+  }
+}
+
+function goBack(){
+  const prev = backStack.pop();
+  if(prev) showScreen(prev, true);
+}
+
+/* ════════════════════════════════════════════
+   PROGRESS
+════════════════════════════════════════════ */
+function updateProgress(){
+  const wrap = document.getElementById('progressWrap');
+  const fill = document.getElementById('progressFill');
+  const lbl = document.getElementById('stepLabel');
+  const dots = document.getElementById('stepDots');
+
+  if(currentScreen==='s1'){
+    wrap.classList.remove('visible');
+    return;
+  }
+  wrap.classList.add('visible');
+
+  const map = {
+    's2d':{label:'Step 2 of 3',pct:50,total:3,cur:2},
+    's3d':{label:'Step 3 of 3',pct:100,total:3,cur:3},
+    's2c':{label:'Step 2 of 2',pct:100,total:2,cur:2},
+    'sSuccess':{label:'Done!',pct:100,total:0,cur:0},
+  };
+  const m = map[currentScreen]||{label:'',pct:0,total:3,cur:1};
+  lbl.textContent = m.label;
+  fill.style.width = m.pct+'%';
+
+  // dots
+  dots.innerHTML = '';
+  if(m.total>0){
+    for(let i=1;i<=m.total;i++){
+      const d = document.createElement('div');
+      d.className = 'sdot' + (i===m.cur?' active':i<m.cur?' done':'');
+      dots.appendChild(d);
+    }
+  }
+}
+
+/* ════════════════════════════════════════════
+   FORM VALIDATION HELPERS
+════════════════════════════════════════════ */
+function setErr(id, show=true){
+  const el = document.getElementById(id+'_err');
+  const inp = document.getElementById(id);
+  if(el) el.classList.toggle('show', show);
+  if(inp) inp.classList.toggle('err', show);
+}
+function clearErr(id){ setErr(id,false) }
+function val(id){ return (document.getElementById(id)||{}).value?.trim()||''}
+function validateEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+function validatePhone(p){ return /^[\+]?[0-9\s\-]{8,14}$/.test(p)}
+
+/* ════════════════════════════════════════════
+   SUBMIT — CLIENT
+════════════════════════════════════════════ */
+function submitClient(){
+  let ok = true;
+  const fields = ['c_name','c_phone','c_email','c_pwd','c_city','c_state','c_channel','c_subs'];
+  fields.forEach(f => { clearErr(f); });
+
+  if(!val('c_name')){ setErr('c_name'); ok=false }
+  if(!validatePhone(val('c_phone'))){ setErr('c_phone'); ok=false }
+  if(!validateEmail(val('c_email'))){ setErr('c_email'); ok=false }
+  if(val('c_pwd').length<8){ setErr('c_pwd'); ok=false }
+  if(!val('c_city')){ setErr('c_city'); ok=false }
+  if(!val('c_state')){ setErr('c_state'); ok=false }
+  if(!selectedPlatform){ setErr('c_plat'); ok=false }
+  if(!val('c_channel')){ setErr('c_channel'); ok=false }
+  if(!val('c_subs')){ setErr('c_subs'); ok=false }
+
+  if(!ok) return;
+
+  // success
+  document.getElementById('successPills').innerHTML =
+    `<span class="cpill">Client Account</span><span class="cpill">${selectedPlatform==='both'?'YouTube + Instagram':selectedPlatform==='youtube'?'YouTube':'Instagram'}</span><span class="cpill">${val('c_name').split(' ')[0]} ✓</span>`;
+  document.getElementById('successMsg').textContent =
+    `Account ban gaya, ${val('c_name').split(' ')[0]}! Ab qualified freelancers dhundho aur apna kaam shuru karo.`;
+
+  backStack.push('s2c');
+  showScreen('sSuccess');
+}
+
+/* ════════════════════════════════════════════
+   SUBMIT — DESIGNER
+════════════════════════════════════════════ */
+function submitDesigner(){
+  let ok = true;
+  ['d_name','d_phone','d_email','d_pwd','d_city','d_state','d_dob','d_gender','d_bio'].forEach(f=>clearErr(f));
+
+  if(!val('d_name')){ setErr('d_name'); ok=false }
+  if(!validatePhone(val('d_phone'))){ setErr('d_phone'); ok=false }
+  if(!validateEmail(val('d_email'))){ setErr('d_email'); ok=false }
+  if(val('d_pwd').length<8){ setErr('d_pwd'); ok=false }
+  if(!val('d_city')){ setErr('d_city'); ok=false }
+  if(!val('d_state')){ setErr('d_state'); ok=false }
+  if(!val('d_dob')){ setErr('d_dob'); ok=false }
+  if(!val('d_gender')){ setErr('d_gender'); ok=false }
+  if(val('d_bio').length<30){ setErr('d_bio'); ok=false }
+
+  if(!ok){
+    // scroll to first error
+    const firstErr = document.querySelector('#s3d input.err, #s3d select.err, #s3d textarea.err');
+    if(firstErr) firstErr.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  const skillLabels = [...selectedSkills].map(id => SKILLS.find(s=>s.id===id)?.label).filter(Boolean);
+  document.getElementById('successPills').innerHTML =
+    skillLabels.slice(0,3).map(l=>`<span class="cpill">${l}</span>`).join('') +
+    (skillLabels.length>3 ? `<span class="cpill">+${skillLabels.length-3} more</span>` : '');
+  document.getElementById('successMsg').textContent =
+    `Welcome, ${val('d_name').split(' ')[0]}! Tera ProofLy profile ready hai. Ab clients discover karenge tujhe 🚀`;
+
+  backStack.push('s3d');
+  showScreen('sSuccess');
+}
+
+/* ════════════════════════════════════════════
+   PASSWORD TOGGLE
+════════════════════════════════════════════ */
+function togglePwd(id, btn){
+  const inp = document.getElementById(id);
+  if(inp.type==='password'){ inp.type='text'; btn.textContent='🙈' }
+  else { inp.type='password'; btn.textContent='👁' }
+}
+
+/* ════════════════════════════════════════════
+   PHOTO PREVIEW
+════════════════════════════════════════════ */
+function previewPhoto(input, previewId, zoneId){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(previewId);
+    img.src = e.target.result;
+    img.classList.add('show');
+    const zone = document.getElementById(zoneId);
+    const icon = zone.querySelector('.photo-icon');
+    if(icon) icon.style.display='none';
+    const lbl = zone.querySelector('.photo-label');
+    if(lbl) lbl.textContent='Photo ready! ✓';
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ════════════════════════════════════════════
+   BIO COUNTER
+════════════════════════════════════════════ */
+document.getElementById('d_bio').addEventListener('input', function(){
+  document.getElementById('bioCount').textContent = this.value.length+'/300';
+  if(this.value.length>=30) clearErr('d_bio');
+});
+
+/* ════════════════════════════════════════════
+   CLEAR ERRORS ON FOCUS
+════════════════════════════════════════════ */
+document.querySelectorAll('input,select,textarea').forEach(el => {
+  el.addEventListener('focus', () => {
+    const id = el.id;
+    if(id) clearErr(id);
+  });
+});
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+updateProgress();
+</script>
+</body>
+</html>
