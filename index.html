@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ProofLy — Skill Dikhao, Kaam Pao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  /* ─── RESET & TOKENS ─────────────────────────────── */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --purple:#8B5CF6;
+    --purple-light:#A78BFA;
+    --purple-dark:#6D28D9;
+    --purple-xdark:#4C1D95;
+    --bg:#0A0A0F;
+    --bg2:#111118;
+    --bg3:#16161F;
+    --surface:#1C1C28;
+    --border:rgba(139,92,246,.18);
+    --text:#F0EEFF;
+    --text-muted:#9090B0;
+    --glow:rgba(139,92,246,.35);
+    --font-display:'Syne',sans-serif;
+    --font-body:'DM Sans',sans-serif;
+    --nav-h:68px;
+    --r:14px;
+    --r-lg:22px;
+    --ease:cubic-bezier(.4,0,.2,1);
+  }
+  html{scroll-behavior:smooth;font-size:16px}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--purple);color:#fff}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+
+  /* ─── SCROLLBAR ──────────────────────────────────── */
+  ::-webkit-scrollbar{width:5px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--purple-dark);border-radius:99px}
+
+  /* ─── UTILITY ────────────────────────────────────── */
+  .container{width:min(1160px,92vw);margin-inline:auto}
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(139,92,246,.12);
+    border:1px solid var(--border);
+    color:var(--purple-light);
+    font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    padding:5px 14px;border-radius:99px;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:var(--font-display);font-weight:700;font-size:.95rem;
+    border-radius:99px;padding:13px 28px;cursor:pointer;
+    border:none;transition:all .25s var(--ease);position:relative;overflow:hidden;
+  }
+  .btn-primary{
+    background:var(--purple);color:#fff;
+    box-shadow:0 0 24px var(--glow);
+  }
+  .btn-primary::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+    opacity:0;transition:opacity .25s;
+  }
+  .btn-primary:hover{background:var(--purple-light);transform:translateY(-2px);box-shadow:0 0 40px var(--glow)}
+  .btn-primary:hover::after{opacity:1}
+  .btn-outline{
+    background:transparent;color:var(--text);
+    border:1.5px solid rgba(255,255,255,.2);
+  }
+  .btn-outline:hover{border-color:var(--purple-light);color:var(--purple-light);transform:translateY(-2px)}
+
+  /* ─── ANIMATED ENTRY ─────────────────────────────── */
+  .reveal{
+    opacity:0;transform:translateY(28px);
+    transition:opacity .65s var(--ease),transform .65s var(--ease);
+  }
+  .reveal.visible{opacity:1;transform:none}
+  .reveal-delay-1{transition-delay:.1s}
+  .reveal-delay-2{transition-delay:.22s}
+  .reveal-delay-3{transition-delay:.34s}
+  .reveal-delay-4{transition-delay:.46s}
+  .reveal-delay-5{transition-delay:.58s}
+
+  /* ─── NAVBAR ─────────────────────────────────────── */
+  #navbar{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    height:var(--nav-h);
+    display:flex;align-items:center;
+    background:rgba(10,10,15,.7);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    transition:background .3s;
+  }
+  #navbar.scrolled{background:rgba(10,10,15,.95)}
+  .nav-inner{
+    width:min(1160px,92vw);margin-inline:auto;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .nav-logo{
+    font-family:var(--font-display);font-weight:800;font-size:1.45rem;
+    display:flex;align-items:center;gap:8px;letter-spacing:-.02em;
+  }
+  .nav-logo span.accent{color:var(--purple-light)}
+  .logo-dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--purple);
+    box-shadow:0 0 10px var(--purple);
+    animation:pulse-dot 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot{0%,100%{box-shadow:0 0 6px var(--purple)}50%{box-shadow:0 0 18px var(--purple),0 0 32px var(--glow)}}
+  .nav-links{
+    display:flex;align-items:center;gap:6px;
+    list-style:none;
+  }
+  .nav-links a{
+    font-size:.9rem;font-weight:500;
+    padding:7px 13px;border-radius:8px;
+    color:var(--text-muted);
+    transition:color .2s,background .2s;
+  }
+  .nav-links a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .nav-cta{display:flex;align-items:center;gap:8px}
+  .nav-cta .btn{padding:9px 22px;font-size:.88rem}
+  .hamburger{
+    display:none;flex-direction:column;gap:5px;cursor:pointer;
+    background:none;border:none;padding:8px;
+  }
+  .hamburger span{
+    display:block;width:24px;height:2px;
+    background:var(--text);border-radius:2px;
+    transition:all .3s var(--ease);
+  }
+  .hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+  .hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+  .hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+  /* Mobile Nav */
+  .mobile-nav{
+    position:fixed;top:var(--nav-h);left:0;right:0;z-index:999;
+    background:rgba(12,12,20,.97);
+    border-bottom:1px solid var(--border);
+    padding:20px 24px 28px;
+    display:flex;flex-direction:column;gap:6px;
+    transform:translateY(-110%);opacity:0;
+    transition:transform .35s var(--ease),opacity .35s var(--ease);
+    backdrop-filter:blur(24px);
+  }
+  .mobile-nav.open{transform:translateY(0);opacity:1}
+  .mobile-nav a{
+    font-size:1.05rem;font-weight:500;color:var(--text-muted);
+    padding:12px 16px;border-radius:10px;
+    transition:background .2s,color .2s;
+  }
+  .mobile-nav a:hover{background:rgba(139,92,246,.12);color:var(--purple-light)}
+  .mobile-nav-cta{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+
+  /* ─── HERO ───────────────────────────────────────── */
+  #hero{
+    min-height:100svh;padding-top:var(--nav-h);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+    background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(109,40,217,.22) 0%, transparent 70%);
+  }
+  .hero-grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(139,92,246,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(139,92,246,.06) 1px,transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(ellipse 80% 80% at 50% 30%,black 30%,transparent 80%);
+  }
+  .hero-orb{
+    position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;
+    animation:float-orb 8s ease-in-out infinite;
+  }
+  .hero-orb-1{
+    width:420px;height:420px;
+    background:radial-gradient(circle,rgba(109,40,217,.28) 0%,transparent 70%);
+    top:-80px;left:-60px;animation-delay:0s;
+  }
+  .hero-orb-2{
+    width:340px;height:340px;
+    background:radial-gradient(circle,rgba(139,92,246,.2) 0%,transparent 70%);
+    bottom:60px;right:-60px;animation-delay:-4s;
+  }
+  @keyframes float-orb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-24px) scale(1.04)}}
+
+  .hero-content{
+    position:relative;z-index:2;
+    text-align:center;
+    padding:80px 0 60px;
+    max-width:800px;
+    margin-inline:auto;
+    display:flex;flex-direction:column;align-items:center;gap:24px;
+  }
+  .hero-badge{
+    background:rgba(139,92,246,.12);
+    border:1px solid rgba(139,92,246,.3);
+    color:var(--purple-light);
+    font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    padding:6px 16px;border-radius:99px;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .hero-badge::before{content:'✦';font-size:.6rem}
+  .hero-h1{
+    font-family:var(--font-display);
+    font-size:clamp(2.6rem,7vw,5rem);
+    font-weight:800;
+    line-height:1.08;
+    letter-spacing:-.03em;
+    color:#fff;
+  }
+  .hero-h1 .line-purple{
+    display:block;
+    background:linear-gradient(135deg,var(--purple-light) 0%,#C4B5FD 50%,var(--purple) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    position:relative;
+  }
+  .hero-sub{
+    font-size:clamp(1rem,2.5vw,1.2rem);
+    color:var(--text-muted);
+    max-width:560px;
+    font-weight:300;
+    line-height:1.7;
+  }
+  .hero-sub strong{color:var(--text);font-weight:500}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+  .hero-stats{
+    display:flex;flex-wrap:wrap;gap:28px;justify-content:center;
+    margin-top:16px;
+    padding-top:32px;
+    border-top:1px solid var(--border);
+    width:100%;max-width:560px;
+  }
+  .hero-stat{text-align:center}
+  .hero-stat .num{
+    font-family:var(--font-display);font-size:1.5rem;font-weight:800;
+    color:var(--purple-light);
+  }
+  .hero-stat .label{font-size:.78rem;color:var(--text-muted);margin-top:2px}
+
+  /* ─── SECTION WRAPPER ────────────────────────────── */
+  .section{padding:100px 0}
+  .section-header{text-align:center;margin-bottom:64px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .section-title{
+    font-family:var(--font-display);
+    font-size:clamp(1.9rem,4vw,2.8rem);
+    font-weight:800;letter-spacing:-.03em;line-height:1.15;
+    color:#fff;
+  }
+  .section-sub{font-size:1rem;color:var(--text-muted);max-width:480px;text-align:center}
+
+  /* ─── HOW IT WORKS ───────────────────────────────── */
+  #how{background:var(--bg2);position:relative;overflow:hidden}
+  #how::before{
+    content:'';position:absolute;
+    width:500px;height:500px;border-radius:50%;
+    background:radial-gradient(circle,rgba(109,40,217,.1) 0%,transparent 70%);
+    top:-100px;right:-100px;pointer-events:none;
+  }
+  .steps-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:28px;position:relative;
+  }
+  .steps-grid::before{
+    content:'';
+    position:absolute;top:38px;left:calc(16.66% + 28px);
+    width:calc(66.66% - 56px);height:1px;
+    background:linear-gradient(90deg,var(--purple-dark),var(--purple),var(--purple-dark));
+    pointer-events:none;
+  }
+  .step-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--r-lg);
+    padding:32px 28px 28px;
+    position:relative;
+    display:flex;flex-direction:column;gap:16px;
+    transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s;
+  }
+  .step-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 20px 60px rgba(139,92,246,.15);
+    border-color:rgba(139,92,246,.4);
+  }
+  .step-num{
+    width:56px;height:56px;border-radius:50%;
+    background:linear-gradient(135deg,var(--purple-xdark),var(--purple-dark));
+    border:2px solid var(--purple);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-size:1.1rem;font-weight:800;
+    color:var(--purple-light);
+    box-shadow:0 0 20px rgba(139,92,246,.3);
+    flex-shrink:0;
+  }
+  .step-icon{font-size:1.6rem;line-height:1}
+  .step-card h3{
+    font-family:var(--font-display);font-size:1.1rem;font-weight:700;
+    color:var(--text);
+  }
+  .step-card p{font-size:.9rem;color:var(--text-muted);line-height:1.65}
+
+  /* ─── SKILLS ─────────────────────────────────────── */
+  #skills{background:var(--bg)}
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+  }
+  .skill-card{
+    background:var(--bg3);
+    border:1px solid var(--border);
+    border-radius:var(--r);
+    padding:28px 22px;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    text-align:center;cursor:default;
+    transition:transform .3s var(--ease),box-shadow .3s,border-color .3s,background .3s;
+    position:relative;overflow:hidden;
+  }
+  .skill-card::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(139,92,246,.06) 0%,transparent 60%);
+    opacity:0;transition:opacity .3s;
+  }
+  .skill-card:hover{
+    transform:translateY(-5px) scale(1.02);
+    box-shadow:0 16px 50px rgba(139,92,246,.18);
+    border-color:rgba(139,92,246,.5);
+    background:var(--surface);
+  }
+  .skill-card:hover::after{opacity:1}
+  .skill-emoji{
+    font-size:2.1rem;
+    width:58px;height:58px;
+    background:rgba(139,92,246,.1);
+    border:1px solid rgba(139,92,246,.2);
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .3s,border-color .3s,transform .3s;
+  }
+  .skill-card:hover .skill-emoji{
+    background:rgba(139,92,246,.2);
+    border-color:rgba(139,92,246,.4);
+    transform:scale(1.08) rotate(-3deg);
+  }
+  .skill-card h4{
+    font-family:var(--font-display);font-size:.95rem;font-weight:700;color:var(--text)
+  }
+  .skill-card p{font-size:.8rem;color:var(--text-muted)}
+  .skill-tag{
+    font-size:.72rem;font-weight:600;letter-spacing:.04em;
+    background:rgba(139,92,246,.12);color:var(--purple-light);
+    padding:3px 10px;border-radius:99px;
+  }
+
+  /* ─── WHY PROOFILY ───────────────────────────────── */
+  #why{
+    background:var(--bg2);
+    position:relative;overflow:hidden;
+  }
+  #why::after{
+    content:'';position:absolute;
+    width:600px;height:600px;border-radius:50%;
+    background:radial-gradient(circle,rgba(109,40,217,.08) 0%,transparent 70%);
+    bottom:-200px;left:-100px;pointer-events:none;
+  }
+  .why-grid{
+    display:grid;grid-template-columns:repeat(5,1fr);
+    gap:20px;
+  }
+  .why-card{
+    background:var(--bg3);
+    border:1px solid var(--border);
+    border-radius:var(--r-lg);
+    padding:32px 22px;
+    display:flex;flex-direction:column;gap:14px;
+    transition:transform .3s var(--ease),box-shadow .3s,border-color .3s;
+  }
+  .why-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 16px 50px rgba(139,92,246,.14);
+    border-color:rgba(139,92,246,.4);
+  }
+  .why-icon{
+    font-size:1.6rem;
+    width:52px;height:52px;
+    background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(109,40,217,.08));
+    border:1px solid rgba(139,92,246,.25);
+    border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .why-card h4{
+    font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text);
+    line-height:1.3;
+  }
+  .why-card p{font-size:.85rem;color:var(--text-muted);line-height:1.6}
+
+  /* ─── CTA BAND ───────────────────────────────────── */
+  #cta-band{
+    padding:90px 0;
+    background:linear-gradient(135deg,var(--purple-xdark) 0%,var(--purple-dark) 40%,rgba(139,92,246,.4) 100%);
+    position:relative;overflow:hidden;
+    border-top:1px solid rgba(139,92,246,.3);
+    border-bottom:1px solid rgba(139,92,246,.3);
+  }
+  #cta-band::before{
+    content:'';position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  .cta-band-inner{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:24px}
+  .cta-band-inner h2{
+    font-family:var(--font-display);font-size:clamp(1.9rem,4vw,2.8rem);
+    font-weight:800;letter-spacing:-.03em;color:#fff;
+  }
+  .cta-band-inner p{font-size:1.05rem;color:rgba(255,255,255,.7);max-width:440px}
+  .cta-band-inner .btn-primary{background:#fff;color:var(--purple-dark);box-shadow:0 0 40px rgba(255,255,255,.2)}
+  .cta-band-inner .btn-primary:hover{background:#F5F0FF}
+  .cta-band-inner .btn-outline{border-color:rgba(255,255,255,.4);color:#fff}
+  .cta-band-inner .btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+
+  /* ─── FOOTER ─────────────────────────────────────── */
+  footer{
+    background:var(--bg);
+    border-top:1px solid var(--border);
+    padding:60px 0 32px;
+  }
+  .footer-grid{
+    display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+    gap:48px;margin-bottom:56px;
+  }
+  .footer-brand p{
+    font-size:.88rem;color:var(--text-muted);margin-top:14px;line-height:1.7;max-width:280px;
+  }
+  .footer-socials{display:flex;gap:10px;margin-top:20px}
+  .social-btn{
+    width:36px;height:36px;border-radius:9px;
+    background:rgba(255,255,255,.06);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-size:.9rem;transition:all .2s;cursor:pointer;
+  }
+  .social-btn:hover{background:rgba(139,92,246,.2);border-color:rgba(139,92,246,.4)}
+  .footer-col h5{
+    font-family:var(--font-display);font-size:.9rem;font-weight:700;
+    color:var(--text);margin-bottom:16px;letter-spacing:.02em;
+  }
+  .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .footer-col ul li a{font-size:.88rem;color:var(--text-muted);transition:color .2s}
+  .footer-col ul li a:hover{color:var(--purple-light)}
+  .footer-bottom{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+    padding-top:28px;border-top:1px solid var(--border);
+    font-size:.82rem;color:var(--text-muted);
+  }
+  .footer-bottom span{display:flex;align-items:center;gap:4px}
+  .footer-bottom .heart{color:#f87171}
+
+  /* ─── RESPONSIVE ─────────────────────────────────── */
+  @media(max-width:1100px){
+    .why-grid{grid-template-columns:repeat(3,1fr)}
+    .why-card:nth-child(4),.why-card:nth-child(5){grid-column:span 1}
+    .why-grid .why-card:nth-last-child(-n+2){
+      grid-column:auto;
+    }
+    .why-grid{grid-template-columns:repeat(3,1fr)!important}
+  }
+  @media(max-width:900px){
+    .steps-grid{grid-template-columns:1fr;gap:20px}
+    .steps-grid::before{display:none}
+    .skills-grid{grid-template-columns:repeat(2,1fr)}
+    .why-grid{grid-template-columns:repeat(2,1fr)!important}
+    .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+  }
+  @media(max-width:640px){
+    .nav-links,.nav-cta{display:none}
+    .hamburger{display:flex}
+    .skills-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+    .why-grid{grid-template-columns:1fr!important}
+    .footer-grid{grid-template-columns:1fr}
+    .hero-ctas{flex-direction:column;width:100%;max-width:300px}
+    .hero-ctas .btn{width:100%;justify-content:center}
+    .section{padding:70px 0}
+    .cta-band-btns{flex-direction:column;width:100%;max-width:280px}
+    .cta-band-btns .btn{width:100%}
+  }
+  @media(max-width:400px){
+    .skills-grid{grid-template-columns:1fr}
+    .hero-stats{flex-direction:column;gap:16px;align-items:center}
+  }
+
+  /* ─── SHIMMER LINE ───────────────────────────────── */
+  .shimmer-line{
+    height:1px;background:linear-gradient(90deg,transparent,var(--purple),transparent);
+    width:100%;margin:0;opacity:.4;
+  }
+
+  /* ─── FLOATING BADGE ─────────────────────────────── */
+  .float-badge{
+    position:absolute;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:10px 16px;
+    display:flex;align-items:center;gap:10px;
+    font-size:.82rem;
+    box-shadow:0 8px 32px rgba(0,0,0,.4);
+    animation:float-badge 4s ease-in-out infinite;
+    z-index:3;
+    white-space:nowrap;
+  }
+  .float-badge .fb-icon{font-size:1.1rem}
+  .float-badge .fb-title{font-weight:600;color:var(--text);font-size:.8rem}
+  .float-badge .fb-sub{color:var(--text-muted);font-size:.72rem}
+  .badge-left{left:max(4vw,20px);top:38%;animation-delay:0s}
+  .badge-right{right:max(4vw,20px);bottom:28%;animation-delay:-2s}
+  @keyframes float-badge{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @media(max-width:900px){.float-badge{display:none}}
+
+  /* ─── SCROLL-PROGRESS ────────────────────────────── */
+  #progress{
+    position:fixed;top:0;left:0;z-index:9999;
+    height:2px;background:linear-gradient(90deg,var(--purple-dark),var(--purple-light));
+    transition:width .1s;box-shadow:0 0 8px var(--purple);
+  }
+</style>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div id="progress"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <span class="logo-dot"></span>
+      Proof<span class="accent">Ly</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#skills">Skills</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-outline" style="padding:9px 20px;font-size:.88rem">Login</a>
+      <a href="#" class="btn btn-primary" style="padding:9px 22px;font-size:.88rem">Sign Up Free</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#">Home</a>
+  <a href="#about">About</a>
+  <a href="#how">How It Works</a>
+  <a href="#skills">Skills</a>
+  <a href="#why">Why ProofLy</a>
+  <div class="mobile-nav-cta">
+    <a href="#" class="btn btn-outline" style="text-align:center">Login</a>
+    <a href="#" class="btn btn-primary" style="text-align:center">Sign Up Free →</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+
+  <!-- Floating badges -->
+  <div class="float-badge badge-left">
+    <div class="fb-icon">🎉</div>
+    <div>
+      <div class="fb-title">New project!</div>
+      <div class="fb-sub">React Dev needed • ₹25k</div>
+    </div>
+  </div>
+  <div class="float-badge badge-right">
+    <div class="fb-icon">⭐</div>
+    <div>
+      <div class="fb-title">Arjun just got hired</div>
+      <div class="fb-sub">Logo Design • 5.0 rating</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge reveal">India's Smartest Freelance Platform</div>
+      <h1 class="hero-h1 reveal reveal-delay-1">
+        Skill Dikhao,<br>
+        <span class="line-purple">Kaam Pao.</span>
+      </h1>
+      <p class="hero-sub reveal reveal-delay-2">
+        ProofLy connects <strong>talented Indian freelancers</strong> with real clients.
+        Build your portfolio, prove your skills, and land opportunities that match your hustle.
+      </p>
+      <div class="hero-ctas reveal reveal-delay-3">
+        <a href="#" class="btn btn-primary" style="font-size:1rem;padding:15px 32px">
+          Find Work →
+        </a>
+        <a href="#" class="btn btn-outline" style="font-size:1rem;padding:15px 32px">
+          Hire Talent
+        </a>
+      </div>
+      <div class="hero-stats reveal reveal-delay-4">
+        <div class="hero-stat">
+          <div class="num">12K+</div>
+          <div class="label">Skilled Freelancers</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">4.8K+</div>
+          <div class="label">Projects Completed</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">98%</div>
+          <div class="label">Client Satisfaction</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="shimmer-line"></div>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag reveal">✦ Process</span>
+      <h2 class="section-title reveal reveal-delay-1">How It Works</h2>
+      <p class="section-sub reveal reveal-delay-2">Teen simple steps mein apna freelance career shuru karo ya apne liye best talent dhundo.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-num">01</div>
+        <div class="step-icon">📋</div>
+        <h3>Profile Banao</h3>
+        <p>Apna portfolio upload karo, skills list karo aur ek standout ProofLy profile create karo. Dikhao duniya ko tum kya kar sakte ho.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <div class="step-icon">🔍</div>
+        <h3>Match Dhundho</h3>
+        <p>Smart matching algorithm tumhare skills ke hisaab se best projects aur clients suggest karta hai. No more cold applications.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <div class="step-icon">💰</div>
+        <h3>Kaam Karo, Earn Karo</h3>
+        <p>Secure payments, milestone tracking, aur escrow protection ke saath deliver karo aur apni reputation build karo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="shimmer-line"></div>
+
+<!-- SKILLS SECTION -->
+<section id="skills" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag reveal">✦ Categories</span>
+      <h2 class="section-title reveal reveal-delay-1">Top Skill Categories</h2>
+      <p class="section-sub reveal reveal-delay-2">Har field ke liye talented freelancers aur exciting projects available hain.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-emoji">💻</div>
+        <h4>Web Development</h4>
+        <p>React, Vue, Node, Python & more</p>
+        <span class="skill-tag">3.2K+ Freelancers</span>
+      </div>
+      <div class="skill-card reveal reveal-delay-1">
+        <div class="skill-emoji">🎨</div>
+        <h4>UI/UX Design</h4>
+        <p>Figma, Adobe XD, Sketch</p>
+        <span class="skill-tag">1.8K+ Freelancers</span>
+      </div>
+      <div class="skill-card reveal reveal-delay-2">
+        <div class="skill-emoji">📱</div>
+        <h4>Mobile Apps</h4>
+        <p>Flutter, React Native, Swift</p>
+        <span class="skill-tag">2.1K+ Freelancers</span>
+      </div>
+      <div class="skill-card reveal reveal-delay-3">
+        <div class="skill-emoji">✍️</div>
+        <h4>Content Writing</h4>
+        <p>SEO, Copywriting, Blogs</p>
+        <span class="skill-tag">4.5K+ Freelancers</span>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-emoji">📊</div>
+        <h4>Digital Marketing</h4>
+        <p>SEO, Ads, Social Media</p>
+        <span class="skill-tag">2.7K+ Freelancers</span>
+      </div>
+      <div class="skill-card reveal reveal-delay-1">
+        <div class="skill-emoji">🎬</div>
+        <h4>Video Editing</h4>
+        <p>Premiere Pro, After Effects, DaVinci</p>
+        <span class="skill-tag">1.5K+ Freelancers</span>
+      </div>
+      <div class="skill-card reveal reveal-delay-2">
+        <div class="skill-emoji">🤖</div>
+        <h4>AI & Data Science</h4>
+        <p>ML, NLP, Data Analysis</p>
+        <span class="skill-tag">980+ Freelancers</span>
+      </div>
+      <div class="skill-card reveal reveal-delay-3">
+        <div class="skill-emoji">🛒</div>
+        <h4>E-Commerce</h4>
+        <p>Shopify, WooCommerce, Amazon</p>
+        <span class="skill-tag">1.2K+ Freelancers</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="shimmer-line"></div>
+
+<!-- WHY PROOFILY -->
+<section id="why" class="section" id="about">
+  <div class="container">
+    <div class="section-header">
+      <span class="tag reveal">✦ Why Us</span>
+      <h2 class="section-title reveal reveal-delay-1">Why Choose ProofLy?</h2>
+      <p class="section-sub reveal reveal-delay-2">Sirf ek aur freelance platform nahi — yeh tumhare career ka launchpad hai.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal">
+        <div class="why-icon">🛡️</div>
+        <h4>Verified Portfolios</h4>
+        <p>Har freelancer ka kaam verify hota hai. Clients ko genuine skills dikhti hain, fake profiles nahi.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-1">
+        <div class="why-icon">⚡</div>
+        <h4>Fast Payments</h4>
+        <p>Project complete hone ke 24 hrs mein payment. UPI, bank transfer ya wallet — aap choose karo.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-2">
+        <div class="why-icon">🤝</div>
+        <h4>Dispute Protection</h4>
+        <p>Kahin problem ho toh humari team 24x7 available hai. Fair resolution guaranteed, always.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-3">
+        <div class="why-icon">📈</div>
+        <h4>Skill Growth</h4>
+        <p>Real projects ke through seekho. ProofLy pe kaam karte karte tumhara portfolio khud strong hota jaata hai.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-4">
+        <div class="why-icon">🌐</div>
+        <h4>India-First Design</h4>
+        <p>Hindi, Hinglish, regional language support. Local payment methods. Platform jo actually samajhta hai India ko.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section id="cta-band">
+  <div class="container">
+    <div class="cta-band-inner">
+      <span class="tag" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff">✦ Join Now</span>
+      <h2 class="reveal">Taiyaar ho apna<br>pehla kaam paane ke liye?</h2>
+      <p class="reveal reveal-delay-1">Thousands of Indian freelancers already earning on ProofLy. Abhi join karo — it's free.</p>
+      <div class="hero-ctas cta-band-btns reveal reveal-delay-2">
+        <a href="#" class="btn btn-primary" style="padding:15px 36px;font-size:1rem">Start as Freelancer →</a>
+        <a href="#" class="btn btn-outline" style="padding:15px 36px;font-size:1rem">I Need Talent</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="font-size:1.4rem">
+          <span class="logo-dot"></span>
+          Proof<span class="accent">Ly</span>
+        </div>
+        <p>India ka most trusted freelance platform. Skill dikhao, apni pehchaan banao, aur apni mehnat se kaam pao.</p>
+        <div class="footer-socials">
+          <div class="social-btn">𝕏</div>
+          <div class="social-btn">in</div>
+          <div class="social-btn">▶</div>
+          <div class="social-btn">📸</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Platform</h5>
+        <ul>
+          <li><a href="#">Browse Projects</a></li>
+          <li><a href="#">Find Freelancers</a></li>
+          <li><a href="#">Post a Job</a></li>
+          <li><a href="#">How It Works</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 ProofLy. All rights reserved.</span>
+      <span>Made with <span class="heart">♥</span> in India</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── SCROLL PROGRESS
+const prog = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
+  prog.style.width = pct + '%';
+});
+
+// ─── NAVBAR SCROLL STATE
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ─── HAMBURGER / MOBILE NAV
+const ham = document.getElementById('hamburger');
+const mobileNav = document.getElementById('mobileNav');
+ham.addEventListener('click', () => {
+  ham.classList.toggle('open');
+  mobileNav.classList.toggle('open');
+});
+document.querySelectorAll('.mobile-nav a').forEach(a => {
+  a.addEventListener('click', () => {
+    ham.classList.remove('open');
+    mobileNav.classList.remove('open');
+  });
+});
+
+// ─── REVEAL ON SCROLL
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// ─── HERO REVEALS (immediate on load)
+window.addEventListener('DOMContentLoaded', () => {
+  const heroRevs = document.querySelectorAll('#hero .reveal');
+  setTimeout(() => {
+    heroRevs.forEach(el => el.classList.add('visible'));
+  }, 100);
+});
+</script>
+</body>
+</html>
